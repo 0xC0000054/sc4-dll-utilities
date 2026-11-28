@@ -67,6 +67,8 @@ std::wstring PathUtil::RemoveExtendedPathPrefix(const std::wstring& path)
 		std::wstring result(networkPathPrefix);
 
 		result.append(std::wstring_view(path).substr(extendedUncPathPrefix.size()));
+
+		return result;
 	}
 	else if (path.starts_with(extendedPathPrefix))
 	{
