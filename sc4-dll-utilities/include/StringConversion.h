@@ -40,29 +40,39 @@ namespace StringConversion
 {
 	int GetConvertedStringLength(const wchar_t* source, int sourceLength, uint32_t destinationCodePage);
 	int GetConvertedStringLength(const std::wstring& source, uint32_t destinationCodePage);
+	int GetConvertedStringLength(const std::wstring_view& source, uint32_t destinationCodePage);
 
 	int GetUtf16StringLength(const char* source, int sourceLength, uint32_t sourceCodePage);
+	int GetUtf16StringLength(const std::string_view& source, uint32_t sourceCodePage);
 
 	int GetUtf16StringLengthFromUtf8(const char* utf8, int utf8Length);
+	int GetUtf16StringLengthFromUtf8(const std::string_view& utf8);
 
 	int GetUtf8StringLengthFromUtf16(const wchar_t* source, int sourceLength);
 	int GetUtf8StringLengthFromUtf16(const std::wstring& source);
+	int GetUtf8StringLengthFromUtf16(const std::wstring_view& source);
 
 	void ToUtf16(const char* source, int sourceLength, uint32_t sourceCodePage, wchar_t* utf16Buffer, int utf16BufferLength);
 	std::wstring ToUtf16(const char* source, int sourceLength, uint32_t sourceCodePage);
+	std::wstring ToUtf16(const std::string_view& source, uint32_t sourceCodePage);
 
 	std::wstring ToUtf16(const cIGZString& source);
 
 	void FromUtf16(const wchar_t* source, int sourceLength, char* destinationBuffer, int destinationBufferLength, uint32_t destinationCodePage);
 	void FromUtf16(const std::wstring& source, char* destinationBuffer, int destinationBufferLength, uint32_t destinationCodePage);
+	void FromUtf16(const std::wstring_view& source, char* destinationBuffer, int destinationBufferLength, uint32_t destinationCodePage);
 
 	void FromUtf16(const wchar_t* source, int sourceLength, cIGZString& destination);
 	void FromUtf16(const std::wstring& source, cIGZString& destination);
+	void FromUtf16(const std::wstring_view& source, cIGZString& destination);
 	cRZBaseString FromUtf16(const std::wstring& source);
+	cRZBaseString FromUtf16(const std::wstring_view& source);
 
 	void Utf8ToUtf16(const char* utf8Buffer, int utf8BufferLength, wchar_t* utf16Buffer, int utf16BufferLength);
 	std::wstring Utf8ToUtf16(const char* utf8Buffer, int utf8BufferLength);
+	std::wstring Utf8ToUtf16(const std::string_view& utf8);
 
 	void Utf16ToUtf8(const wchar_t* source, int sourceLength, char* destinationBuffer, int destinationBufferLength);
 	void Utf16ToUtf8(const std::wstring& source, char* destinationBuffer, int destinationBufferLength);
+	void Utf16ToUtf8(const std::wstring_view& source, char* destinationBuffer, int destinationBufferLength);
 }

@@ -36,12 +36,17 @@ int StringConversion::GetConvertedStringLength(const wchar_t* source, int source
 
 int StringConversion::GetConvertedStringLength(const std::wstring& source, uint32_t destinationCodePage)
 {
+	return GetConvertedStringLength(std::wstring_view(source), destinationCodePage);
+}
+
+int StringConversion::GetConvertedStringLength(const std::wstring_view& source, uint32_t destinationCodePage)
+{
 	if (source.size() > static_cast<size_t>(INT_MAX))
 	{
 		throw std::overflow_error("The string exceeds the int32_t range.");
 	}
 
-	return GetConvertedStringLength(source.c_str(), static_cast<int>(source.size()), destinationCodePage);
+	return GetConvertedStringLength(source.data(), static_cast<int>(source.size()), destinationCodePage);
 }
 
 int StringConversion::GetUtf16StringLength(const char* source, int sourceLength, uint32_t sourceCodePage)
@@ -53,9 +58,24 @@ int StringConversion::GetUtf16StringLength(const char* source, int sourceLength,
 	return length;
 }
 
+int StringConversion::GetUtf16StringLength(const std::string_view& source, uint32_t sourceCodePage)
+{
+	if (source.size() > static_cast<size_t>(INT_MAX))
+	{
+		throw std::overflow_error("The string exceeds the int32_t range.");
+	}
+
+	return GetUtf16StringLength(source.data(), static_cast<int>(source.size()), sourceCodePage);
+}
+
 int StringConversion::GetUtf16StringLengthFromUtf8(const char* utf8, int utf8Length)
 {
 	return GetUtf16StringLength(utf8, utf8Length, CP_UTF8);
+}
+
+int StringConversion::GetUtf16StringLengthFromUtf8(const std::string_view& utf8)
+{
+	return GetUtf16StringLength(utf8, CP_UTF8);
 }
 
 int StringConversion::GetUtf8StringLengthFromUtf16(const wchar_t* source, int sourceLength)
@@ -64,6 +84,11 @@ int StringConversion::GetUtf8StringLengthFromUtf16(const wchar_t* source, int so
 }
 
 int StringConversion::GetUtf8StringLengthFromUtf16(const std::wstring& source)
+{
+	return GetConvertedStringLength(source, CP_UTF8);
+}
+
+int StringConversion::GetUtf8StringLengthFromUtf16(const std::wstring_view& source)
 {
 	return GetConvertedStringLength(source, CP_UTF8);
 }
@@ -88,6 +113,16 @@ std::wstring StringConversion::ToUtf16(const char* source, int sourceLength, uin
 	return destination;
 }
 
+std::wstring StringConversion::ToUtf16(const std::string_view& source, uint32_t sourceCodePage)
+{
+	if (source.size() > static_cast<size_t>(INT_MAX))
+	{
+		throw std::overflow_error("The string exceeds the int32_t range.");
+	}
+
+	return ToUtf16(source.data(), static_cast<int>(source.size()), sourceCodePage);
+}
+
 std::wstring StringConversion::ToUtf16(const cIGZString& source)
 {
 	if (source.Strlen() > static_cast<uint32_t>(INT_MAX))
@@ -107,12 +142,17 @@ void StringConversion::FromUtf16(const wchar_t* source, int sourceLength, char* 
 
 void StringConversion::FromUtf16(const std::wstring& source, char* destinationBuffer, int destinationBufferLength, uint32_t destinationCodePage)
 {
+	FromUtf16(std::wstring_view(source), destinationBuffer, destinationBufferLength, destinationCodePage);
+}
+
+void StringConversion::FromUtf16(const std::wstring_view& source, char* destinationBuffer, int destinationBufferLength, uint32_t destinationCodePage)
+{
 	if (source.size() > static_cast<size_t>(INT_MAX))
 	{
 		throw std::overflow_error("The string exceeds the int32_t range.");
 	}
 
-	FromUtf16(source.c_str(), static_cast<int>(source.size()), destinationBuffer, destinationBufferLength, destinationCodePage);
+	FromUtf16(source.data(), static_cast<int>(source.size()), destinationBuffer, destinationBufferLength, destinationCodePage);
 }
 
 void StringConversion::FromUtf16(const wchar_t* source, int sourceLength, cIGZString& destination)
@@ -141,6 +181,11 @@ void StringConversion::FromUtf16(const wchar_t* source, int sourceLength, cIGZSt
 
 void StringConversion::FromUtf16(const std::wstring& source, cIGZString& destination)
 {
+	FromUtf16(std::wstring_view(source), destination);
+}
+
+void StringConversion::FromUtf16(const std::wstring_view& source, cIGZString& destination)
+{
 	const int utf8Length = GetUtf8StringLengthFromUtf16(source);
 
 	const int stackBufferSize = 1024;
@@ -165,6 +210,11 @@ void StringConversion::FromUtf16(const std::wstring& source, cIGZString& destina
 
 cRZBaseString StringConversion::FromUtf16(const std::wstring& source)
 {
+	return FromUtf16(std::wstring_view(source));
+}
+
+cRZBaseString StringConversion::FromUtf16(const std::wstring_view& source)
+{
 	cRZBaseString result;
 
 	FromUtf16(source, result);
@@ -182,12 +232,22 @@ std::wstring StringConversion::Utf8ToUtf16(const char* utf8Buffer, int utf8Buffe
 	return ToUtf16(utf8Buffer, utf8BufferLength, CP_UTF8);
 }
 
+std::wstring StringConversion::Utf8ToUtf16(const std::string_view& utf8)
+{
+	return ToUtf16(utf8, CP_UTF8);
+}
+
 void StringConversion::Utf16ToUtf8(const wchar_t* source, int sourceLength, char* destinationBuffer, int destinationBufferLength)
 {
 	FromUtf16(source, sourceLength, destinationBuffer, destinationBufferLength, CP_UTF8);
 }
 
 void StringConversion::Utf16ToUtf8(const std::wstring& source, char* destinationBuffer, int destinationBufferLength)
+{
+	FromUtf16(source, destinationBuffer, destinationBufferLength, CP_UTF8);
+}
+
+void StringConversion::Utf16ToUtf8(const std::wstring_view& source, char* destinationBuffer, int destinationBufferLength)
 {
 	FromUtf16(source, destinationBuffer, destinationBufferLength, CP_UTF8);
 }
