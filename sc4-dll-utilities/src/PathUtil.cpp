@@ -35,6 +35,24 @@ static const wchar_t directorySeparatorWide = L'\\';
 static const wchar_t altDirectorySeparatorWide = L'/';
 static const wchar_t volumeSeparatorWide = L':';
 
+namespace
+{
+	bool EndsWithPeriodOrSpace(const std::wstring_view& path)
+	{
+		if (path.empty())
+		{
+			return false;
+		}
+		else
+		{
+			const wchar_t lastChar = path[path.size() - 1];
+
+			return lastChar == L' '
+				|| lastChar == L'.';
+		}
+	}
+}
+
 std::wstring PathUtil::AddExtendedPathPrefix(const std::wstring& path)
 {
 	if (path.starts_with(extendedPathPrefix))
@@ -82,7 +100,8 @@ std::wstring PathUtil::RemoveExtendedPathPrefix(const std::wstring& path)
 
 bool PathUtil::MustAddExtendedPathPrefix(const std::wstring& path) noexcept
 {
-	return path.size() >= MAX_PATH && !path.starts_with(extendedPathPrefix);
+	return !path.starts_with(extendedPathPrefix)
+		&& (path.size() >= MAX_PATH || EndsWithPeriodOrSpace(path));
 }
 
 std::wstring PathUtil::Normalize(const std::wstring& path)
